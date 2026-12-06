@@ -1,16 +1,32 @@
 <!DOCTYPE html>
 <html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's Count!</title>
+</head>
 <body style="margin:0;text-align:center;background:#222">
-<canvas id="c" width="720" height="1280" style="height:90vh"></canvas><br>
-<button onclick="record()">Record</button>
+<canvas id="c" width="720" height="1280" style="height:85vh;max-width:100%"></canvas><br>
+<button onclick="play()" style="font-size:20px;padding:10px">▶ Play with voice</button>
+<button onclick="record()" style="font-size:20px;padding:10px">⏺ Record</button>
 <script>
 const c = document.getElementById('c'), x = c.getContext('2d');
 const colors = ['#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
-let start = performance.now();
+const words = ['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+let start = performance.now(), last = 0, talking = false;
+
+function say(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-IN';
+  u.rate = 0.8;
+  u.pitch = 1.4;
+  speechSynthesis.speak(u);
+}
 
 function draw(now) {
   const t = Math.max(0, (now - start) / 1000);
   const n = Math.min(10, Math.floor(t / 2) + 1);
+  if (talking && n !== last) { say(words[n - 1]); last = n; }
   x.fillStyle = '#fff59d';
   x.fillRect(0, 0, 720, 1280);
   x.textAlign = 'center';
@@ -32,8 +48,15 @@ function draw(now) {
 }
 requestAnimationFrame(draw);
 
-function record() {
+function play() {
+  speechSynthesis.cancel();
   start = performance.now();
+  last = 0;
+  talking = true;
+}
+
+function record() {
+  play();
   const rec = new MediaRecorder(c.captureStream(30));
   const parts = [];
   rec.ondataavailable = e => parts.push(e.data);
