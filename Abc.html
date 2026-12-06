@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn ABC</title>
+</head>
+<body style="margin:0;text-align:center;background:#222">
+<canvas id="c" width="720" height="1280" style="height:85vh;max-width:100%"></canvas><br>
+<button onclick="play()" style="font-size:20px;padding:10px">▶ Play with voice</button>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+const items = [
+  ['Apple','🍎'],['Ball','⚽'],['Cat','🐱'],['Dog','🐶'],['Elephant','🐘'],
+  ['Fish','🐟'],['Grapes','🍇'],['Hat','🎩'],['Ice cream','🍦'],['Juice','🧃'],
+  ['Kite','🪁'],['Lion','🦁'],['Mango','🥭'],['Nest','🪺'],['Orange','🍊'],
+  ['Parrot','🦜'],['Queen','👸'],['Rabbit','🐰'],['Sun','☀️'],['Tiger','🐯'],
+  ['Umbrella','☂️'],['Violin','🎻'],['Watch','⌚'],['Xylophone','🎼'],
+  ['Yo-yo','🪀'],['Zebra','🦓']
+];
+const colors = ['#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
+let i = 0, shown = performance.now(), run = 0;
+
+function draw(now) {
+  const letter = String.fromCharCode(65 + i);
+  const bounce = Math.abs(Math.sin((now - shown) / 300)) * 40;
+  x.fillStyle = '#b3e5fc';
+  x.fillRect(0, 0, 720, 1280);
+  x.textAlign = 'center';
+  x.fillStyle = '#333';
+  x.font = 'bold 70px sans-serif';
+  x.fillText('Learn ABC', 360, 130);
+  x.fillStyle = colors[i % 5];
+  x.font = 'bold 350px sans-serif';
+  x.fillText(letter, 360, 500);
+  x.font = '300px sans-serif';
+  x.fillText(items[i][1], 360, 900 - bounce);
+  x.font = 'bold 80px sans-serif';
+  x.fillText(letter + ' for ' + items[i][0], 360, 1100);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function show(n, id) {
+  if (id !== run) return;
+  i = n;
+  shown = performance.now();
+  const u = new SpeechSynthesisUtterance(
+    String.fromCharCode(65 + n) + ' for ' + items[n][0]);
+  u.lang = 'en-IN';
+  u.rate = 0.8;
+  u.pitch = 1.4;
+  speechSynthesis.speak(u);
+  if (n < 25) setTimeout(() => show(n + 1, id), 2200);
+}
+
+function play() {
+  speechSynthesis.cancel();
+  show(0, ++run);
+}
+</script>
+</body>
+</html>
