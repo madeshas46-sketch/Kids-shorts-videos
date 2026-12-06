@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;text-align:center;background:#222">
+<canvas id="c" width="720" height="1280" style="height:90vh"></canvas><br>
+<button onclick="record()">Record</button>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+const colors = ['#e53935','#fb8c00','#43a047','#1e88e5','#8e24aa'];
+let start = performance.now();
+
+function draw(now) {
+  const t = Math.max(0, (now - start) / 1000);
+  const n = Math.min(10, Math.floor(t / 2) + 1);
+  x.fillStyle = '#fff59d';
+  x.fillRect(0, 0, 720, 1280);
+  x.textAlign = 'center';
+  x.fillStyle = '#333';
+  x.font = 'bold 70px sans-serif';
+  x.fillText("Let's Count!", 360, 130);
+  x.fillStyle = colors[n % 5];
+  x.font = 'bold 300px sans-serif';
+  x.fillText(n, 360, 480);
+  for (let i = 0; i < n; i++) {
+    const bx = 120 + (i % 4) * 160;
+    const by = 680 + Math.floor(i / 4) * 180 - Math.abs(Math.sin(t * 4 + i)) * 40;
+    x.fillStyle = colors[i % 5];
+    x.beginPath();
+    x.arc(bx, by, 60, 0, Math.PI * 2);
+    x.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function record() {
+  start = performance.now();
+  const rec = new MediaRecorder(c.captureStream(30));
+  const parts = [];
+  rec.ondataavailable = e => parts.push(e.data);
+  rec.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(parts, {type: 'video/webm'}));
+    a.download = 'kids-short.webm';
+    a.click();
+  };
+  rec.start();
+  setTimeout(() => rec.stop(), 20000);
+}
+</script>
+</body>
+</html>
